@@ -23,15 +23,31 @@ nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 16px 16
 select{background:var(--bg);color:var(--ink);border:1px solid #47607d;border-radius:6px;padding:8px;font:inherit}
 button{background:transparent;color:var(--ink);border:1px solid #47607d;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
 button:hover,button:focus-visible{border-color:var(--hi);outline:none}
+button{white-space:nowrap}
+.touch{display:none}
+@media (hover:none){.mouse{display:none}.touch{display:inline}}
+/* スマホ：地球儀の場所を先に確保し、操作ボタンと説明はその下に並べる */
+@media (max-width:700px),(max-height:500px){
+  body{height:auto;min-height:100%}
+  header{display:contents}
+  h1{order:0;padding:10px 16px 0;text-align:center}
+  #name{order:1;padding:0 16px;text-align:center;min-height:3em}
+  canvas{order:2;flex:none;height:min(100vw,75vh);height:min(100vw,75dvh)}
+  form{order:3;flex-wrap:wrap}
+  form select,form input{box-sizing:border-box;width:100%}
+  #route{order:4;padding:0 16px;text-align:center}
+  nav{order:5}
+  #help{order:6;display:block;margin:0;padding:0 16px 20px 2.6em}
+}
 </style>
 </head>
 <body>
 <header><h1>地球儀 <a href="making.html" style="font-size:.8rem;font-weight:normal;color:#ffd27a;margin-left:.6em">作り方を見る</a></h1><ul id="help">
-<li>国にマウスを重ねると、首都・人口・面積が出ます。</li>
-<li>クリックすると国を動かせます。</li>
-<li>ダブルクリックすると周りの海も含めます。</li>
-<li>Escキーで、動かした国を消せます。</li>
-</ul><p id="name" aria-live="polite">ドラッグで回転、ホイールで拡大縮小</p></header>
+<li><span class="mouse">国にマウスを重ねると、首都・人口・面積が出ます。</span><span class="touch">国をタップすると、首都・人口・面積が出ます。</span></li>
+<li><span class="mouse">クリックすると国を動かせます。</span><span class="touch">タップしてピンクになった国は、指で動かせます。</span></li>
+<li><span class="mouse">ダブルクリックすると周りの海も含めます。</span><span class="touch">ダブルタップすると周りの海も含めます。</span></li>
+<li><span class="mouse">Escキーで、動かした国を消せます。</span><span class="touch">「国の選択を消す」ボタンで、動かした国を消せます。</span></li>
+</ul><p id="name" aria-live="polite"><span class="mouse">ドラッグで回転、ホイールで拡大縮小</span><span class="touch">指でなぞると回転、ボタンで拡大縮小</span></p></header>
 <form id="search">
 <select id="origin" aria-label="出発地" title="出発地（中心の都市）"></select>
 <input id="city" list="cities" placeholder="都市名・国名（例：パリ、ブラジル）" aria-label="行き先の都市名または国名" autocomplete="off">
@@ -75,6 +91,8 @@ const proj = d3.geoOrthographic().clipAngle(90).rotate([-139.7,-30]);
 const path = d3.geoPath(proj, ctx), grid = d3.geoGraticule10();
 const tokyo = [139.65,35.65];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n);
+const touch = matchMedia('(hover: none)').matches;
+const hint = touch ? '指でなぞると回転、ボタンで拡大縮小' : 'ドラッグで回転、ホイールで拡大縮小';
 const jp = new Intl.DisplayNames(['ja'],{type:'region'});
 let w, h, zoom = 1, hover = null, hoverCopy = null, drag = null;
 let spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -367,7 +385,7 @@ function pick(e){
   const ll = onGlobe && proj.invert(p);
   hover = ll ? countries.find(c => d3.geoContains(c,ll)) || null : null;
   hoverCopy = ll ? copyAt(ll) || null : null;
-  label.textContent = hover ? hover.properties.name : 'ドラッグで回転、ホイールで拡大縮小';
+  label.textContent = hover ? hover.properties.name : hint;
 }
 const spinBtn = document.getElementById('spin');
 function setSpin(v){ spinning = v; spinBtn.textContent = v ? '回転を止める' : '自動で回す'; }
@@ -391,7 +409,7 @@ function makeCopy(country){
   const home = d3.geoCentroid(main);
   active = {source:g, home, center:home, shape:g, name:country.properties.name, key:country.properties.name};
   copies.push(active);
-  label.textContent = `${country.properties.name} のピンクの国を作りました。ドラッグで動かせ、ダブルクリックで海も含められます`;
+  label.textContent = `${country.properties.name} のピンクの国を作りました。${touch ? '指で動かせ、ダブルタップ' : 'ドラッグで動かせ、ダブルクリック'}で海も含められます`;
 }
 // 日本の領海と排他的経済水域のおおよその外周（経度,緯度。時計回り）
 const japanSea = {type:'Polygon',coordinates:[[
@@ -504,10 +522,12 @@ cv.onpointerup = e => {
     const country = ll && countries.find(c => d3.geoContains(c,ll));
     if(country) makeCopy(country);
   }
+  // 指には「重ねる」がないので、タップした国の首都・人口・面積を出す
+  if(e.pointerType === 'touch' && press && !press.moved){ hover = null; hoverCopy = copyAt(lonLat(point(e))) || null; if(!hoverCopy) label.textContent = hint; }
   drag = press = held = null; draw();
 };
 cv.onpointercancel = () => { drag = press = held = null; draw(); };
-cv.onpointerleave = () => { if(!drag){ hover = hoverCopy = null; draw(); } };
+cv.onpointerleave = e => { if(!drag && e.pointerType !== 'touch'){ hover = hoverCopy = null; draw(); } };
 document.getElementById('uncopy').onclick = () => { copies.length = 0; active = hoverCopy = null; draw(); };
 // 何か操作したらサンタは帰る。サンタのボタンでまた飛ぶ
 const santaBtn = document.getElementById('santa');
