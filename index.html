@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>回る地球儀</title>
-<meta name="claude:search" content="ドラッグで回し、拡大縮小できるインタラクティブな地球儀。国境と経緯線を表示し、国にポインタを合わせると国名が出る。出発地の都市を選び、到着地の都市名か国名（国の中心へ向かう）を入力すると地球上の最短ルートと直線距離、その距離を半径にした円を表示する。国をクリックするとコピーができ、ドラッグして他の場所と大きさを比べられる。Escキーでコピーをすべて解除できる。国をダブルクリックすると、島と周りの海（海岸から200海里の目安、日本は排他的経済水域）を含む範囲のコピーになる。開いた直後は人工衛星が地球の周りを2周して消える。操作しても消え、「人工衛星」ボタンで表示と非表示を切り替えられ、門松の形のロケット、かわいい羊・犬・猫にも変えられる。国にマウスを重ねると、右下に首都・人口・面積が出て、首都の位置が星印で示される。海を含めたコピーはもう一度ダブルクリックすると陸地だけに戻る。灰色の背景の3D風の世界地図。">
+<meta name="claude:search" content="ドラッグで回し、拡大縮小できるインタラクティブな地球儀。国境と経緯線を表示し、国にポインタを合わせると国名が出る。出発地の都市を選び、到着地の都市名か国名（国の中心へ向かう）を入力すると地球上の最短ルートと直線距離、その距離を半径にした円を表示する。国をクリックするとコピーができ、ドラッグして他の場所と大きさを比べられる。「消す」ボタンかEscキーで線とコピーをすべて消せる。国をダブルクリックすると、島と周りの海（海岸から200海里の目安、日本は排他的経済水域）を含む範囲のコピーになる。開いた直後は人工衛星が地球の周りを2周して消える。操作しても消え、「人工衛星」ボタンで表示と非表示を切り替えられ、門松の形のロケット、かわいい羊・犬・猫にも変えられる。国にマウスを重ねると、右下に首都・人口・面積が出て、首都の位置が星印で示される。海を含めたコピーはもう一度ダブルクリックすると陸地だけに戻る。灰色の背景の3D風の世界地図。">
 <style>
 :root{--bg:#5f646b;--ocean:#1d5c8a;--deep:#0f3655;--land:#cdbf8f;--hi:#f08a3c;--ink:#e8eef5;color-scheme:dark}
 /* 画面いっぱいの地球儀、下に操作ボタン */
@@ -46,14 +46,14 @@ button{white-space:nowrap}
 <li><span class="mouse">国にマウスを重ねると、首都・人口・面積が出ます。</span><span class="touch">国をタップすると、首都・人口・面積が出ます。</span></li>
 <li><span class="mouse">クリックすると国を動かせます。</span><span class="touch">タップしてピンクになった国は、指で動かせます。</span></li>
 <li><span class="mouse">ダブルクリックすると周りの海も含めます。</span><span class="touch">ダブルタップすると周りの海も含めます。</span></li>
-<li><span class="mouse">Escキーで、動かした国を消せます。</span><span class="touch">「国の選択を消す」ボタンで、動かした国を消せます。</span></li>
+<li><span class="mouse">「消す」ボタンかEscキーで、線と国の選択を消せます。</span><span class="touch">「消す」ボタンで、線と国の選択を消せます。</span></li>
 </ul><p id="name" aria-live="polite"><span class="mouse">ドラッグで回転、ホイールで拡大縮小</span><span class="touch">指でなぞると回転、ボタンで拡大縮小</span></p></header>
 <form id="search">
 <select id="origin" aria-label="出発地" title="出発地（中心の都市）"></select>
 <input id="city" list="cities" placeholder="到着地：都市名・国名（例：パリ、ブラジル）" aria-label="到着地の都市名または国名" autocomplete="off">
 <datalist id="cities"></datalist>
 <button>直線距離を表示</button>
-<button type="button" id="clear">線を消す</button>
+<button type="button" id="clear">消す</button>
 </form>
 <header><p id="route" aria-live="polite"></p></header>
 <canvas id="globe" aria-label="地球儀"></canvas>
@@ -72,7 +72,6 @@ button{white-space:nowrap}
 <option value="city">円：到着地が中心</option>
 <option value="off">円：表示しない</option>
 </select>
-<button id="uncopy">国の選択を消す</button>
 <button id="spin">回転を止める</button>
 <button id="tokyo">出発地を見る</button>
 <button id="in">拡大</button>
@@ -313,8 +312,9 @@ function showRoute(q){
   });
 }
 document.getElementById('search').onsubmit = e => { e.preventDefault(); showRoute(input.value); };
-// 線といっしょに、国の選択（ピンクの国）も消す
-document.getElementById('clear').onclick = () => { dest = null; input.value = ''; routeText.textContent = ''; copies.length = 0; active = hover = hoverCopy = null; label.textContent = hint; if(riderSel.value !== 'none'){ santaOn = true; santaA = -Math.PI/2; santaUntil = santaA + 4*Math.PI; } draw(); };
+// 線と国の選択（ピンクの国）をまとめて消す。「消す」ボタンとEscキーで使う
+function clearAll(){ dest = null; input.value = ''; routeText.textContent = ''; copies.length = 0; active = hover = hoverCopy = drag = press = held = null; label.textContent = hint; if(riderSel.value !== 'none'){ santaOn = true; santaA = -Math.PI/2; santaUntil = santaA + 4*Math.PI; } draw(); }
+document.getElementById('clear').onclick = clearAll;
 function resize(){
   const d = devicePixelRatio || 1;
   w = cv.clientWidth; h = cv.clientHeight;
@@ -389,7 +389,7 @@ function pick(e){
   label.textContent = hover ? hover.properties.name : hint;
 }
 const spinBtn = document.getElementById('spin');
-function setSpin(v){ spinning = v; spinBtn.textContent = v ? '回転を止める' : '自動で回す'; }
+function setSpin(v){ spinning = v; spinBtn.textContent = v ? '回転を止める' : '地球を回す'; }
 function setZoom(z){ zoom = Math.max(.5,Math.min(6,z)); draw(); }
 // 国の形を保ったまま、中心を from から to へ球面上で移動する
 function moveShape(geometry,from,to){
@@ -548,11 +548,10 @@ cv.onpointerup = e => {
 };
 cv.onpointercancel = () => { drag = press = held = null; draw(); };
 cv.onpointerleave = e => { if(!drag && e.pointerType !== 'touch'){ hover = hoverCopy = null; draw(); } };
-document.getElementById('uncopy').onclick = () => { copies.length = 0; active = hoverCopy = null; draw(); };
 // 何か操作したらサンタは帰る。サンタのボタンでまた飛ぶ
 const santaBtn = document.getElementById('santa');
 for(const ev of ['pointerdown','keydown','wheel','submit','change'])
-  addEventListener(ev, e => { if(santaOn && ![santaBtn, riderSel, document.getElementById('clear')].some(b => b.contains(e.target))){ santaOn = false; riderSel.value = 'none'; draw(); } }, {capture:true, passive:true});
+  addEventListener(ev, e => { if(santaOn && e.key !== 'Escape' && ![santaBtn, riderSel, document.getElementById('clear')].some(b => b.contains(e.target))){ santaOn = false; riderSel.value = 'none'; draw(); } }, {capture:true, passive:true});
 // 止まったら「なし」に戻すので、次にどれを選んでもすぐ飛ぶ
 santaBtn.onclick = () => {
   if(santaOn){ santaOn = false; riderSel.value = 'none'; }
@@ -560,12 +559,8 @@ santaBtn.onclick = () => {
   draw();
 };
 riderSel.onchange = () => { santaOn = riderSel.value !== 'none'; santaUntil = Infinity; draw(); };
-addEventListener('keydown', e => {
-  if(e.key !== 'Escape' || !copies.length) return;
-  copies.length = 0; drag = press = held = active = hoverCopy = null;
-  label.textContent = '選択を解除しました';
-  draw();
-});
+// 日本語の変換を取り消すEscでは消さない
+addEventListener('keydown', e => { if(e.key === 'Escape' && !e.isComposing) clearAll(); });
 cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoom*Math.exp(-e.deltaY*.001)); }, {passive:false});
 spinBtn.onclick = () => setSpin(!spinning);
 document.getElementById('tokyo').onclick = () => { setSpin(false); proj.rotate([-origin.pos[0],-origin.pos[1]]); setZoom(2); };
