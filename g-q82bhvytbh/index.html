@@ -469,8 +469,7 @@ function makeCoastCopy(country){
   label.textContent = `海も含めた${ja}（陸地から200海里以内・約${Math.round(seaArea(country,pts)/1e4).toLocaleString()}万km²の目安）のコピーを作りました。ドラッグで動かせます`;
 }
 // ダブルクリックで、陸地だけのコピーと海も含めたコピーを入れ替える（動かした場所はそのまま）
-cv.ondblclick = e => {
-  const ll = lonLat(point(e));
+function toggleSea(ll){
   if(!ll) return;
   const top = copyAt(ll);
   const country = top ? countries.find(c => c.properties.name === top.key) : countries.find(c => d3.geoContains(c,ll));
@@ -484,10 +483,17 @@ cv.ondblclick = e => {
   if(top && top.land) label.textContent = `${k.name} を陸地だけのコピーに戻しました`;
   hoverCopy = k;
   draw();
-};
+}
 let press = null;
+// 指のダブルタップはブラウザーによって dblclick にならないので、2回のタップから自分で判定する。
+// 2回目が少しずれても、1回目に触れた国を対象にする
+let lastTap = null, byTouch = false;
+cv.ondblclick = e => { if(!byTouch) toggleSea(lonLat(point(e))); };
+// ダブルタップで画面が拡大されるのを防ぐ
+cv.addEventListener('touchend', e => e.preventDefault(), {passive:false});
 cv.onpointerdown = e => {
   cv.setPointerCapture(e.pointerId); setSpin(false);
+  byTouch = e.pointerType === 'touch';
   const p = point(e);
   press = {start:p, moved:false};
   held = copyAt(lonLat(p)) || null;
@@ -504,7 +510,7 @@ cv.onpointerdown = e => {
 cv.onpointermove = e => {
   if(!drag){ pick(e); draw(); return; }
   const p = point(e);
-  if(!press.moved && Math.hypot(p[0]-press.start[0],p[1]-press.start[1]) < 5) return;
+  if(!press.moved && Math.hypot(p[0]-press.start[0],p[1]-press.start[1]) < (byTouch ? 12 : 5)) return;
   press.moved = true; hover = hoverCopy = null;
   if(held){
     const to = lonLat([p[0]+press.offset[0], p[1]+press.offset[1]]);
@@ -518,13 +524,26 @@ cv.onpointermove = e => {
   draw();
 };
 cv.onpointerup = e => {
+  // 指は離すまでに少しずれるので、触れた位置で国を決める
+  const at = byTouch && press ? press.start : point(e);
+  if(byTouch && press){
+    const p = at, now = performance.now(), first = lastTap;
+    lastTap = null;
+    if(!press.moved){
+      if(first && now - first.time < 500 && Math.hypot(p[0]-first.p[0],p[1]-first.p[1]) < 40){
+        const onLand = v => v && (copyAt(v) || countries.some(c => d3.geoContains(c,v)));
+        drag = press = held = null; toggleSea([first.ll,lonLat(p)].find(onLand)); return;
+      }
+      lastTap = {time:now, p, ll:lonLat(p)};
+    }
+  }
   if(press && !press.moved && !held){
-    const ll = lonLat(point(e));
+    const ll = lonLat(at);
     const country = ll && countries.find(c => d3.geoContains(c,ll));
     if(country) makeCopy(country);
   }
   // 指には「重ねる」がないので、タップした国の首都・人口・面積を出す
-  if(e.pointerType === 'touch' && press && !press.moved){ hover = null; hoverCopy = copyAt(lonLat(point(e))) || null; if(!hoverCopy) label.textContent = hint; }
+  if(e.pointerType === 'touch' && press && !press.moved){ hover = null; hoverCopy = copyAt(lonLat(at)) || null; if(!hoverCopy) label.textContent = hint; }
   drag = press = held = null; draw();
 };
 cv.onpointercancel = () => { drag = press = held = null; draw(); };
