@@ -314,7 +314,8 @@ function showRoute(q){
   });
 }
 document.getElementById('search').onsubmit = e => { e.preventDefault(); showRoute(input.value); };
-document.getElementById('clear').onclick = () => { dest = null; input.value = ''; routeText.textContent = ''; if(riderSel.value !== 'none'){ santaOn = true; santaA = -Math.PI/2; santaUntil = santaA + 4*Math.PI; } draw(); };
+// 線といっしょに、国の選択（ピンクの国）も消す
+document.getElementById('clear').onclick = () => { dest = null; input.value = ''; routeText.textContent = ''; copies.length = 0; active = hover = hoverCopy = null; label.textContent = hint; if(riderSel.value !== 'none'){ santaOn = true; santaA = -Math.PI/2; santaUntil = santaA + 4*Math.PI; } draw(); };
 function resize(){
   const d = devicePixelRatio || 1;
   w = cv.clientWidth; h = cv.clientHeight;
