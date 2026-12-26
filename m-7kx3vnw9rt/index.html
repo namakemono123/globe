@@ -21,6 +21,7 @@ ol.steps{padding-left:1.4em} ol.steps li{margin:0 0 22px}
 pre{margin:0;padding:14px 16px;padding-right:84px;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.93rem}
 .copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
 .copy:hover,.copy:focus-visible{border-color:var(--accent)}
+.example{margin:0 0 6px;color:var(--sub);font-size:.88rem}
 footer{margin-top:48px;color:var(--sub);font-size:.85rem}
 </style>
 </head>
@@ -53,6 +54,7 @@ footer{margin-top:48px;color:var(--sub);font-size:.85rem}
 
 <h2>段階的に頼む指示文</h2>
 <p>一度に頼む指示文で作った地球儀に、次の文を1つずつ送ると、紹介している地球儀と同じ機能がそろいます。1つ送るたびにブラウザで開き直して、動きを確かめてから次へ進みます。</p>
+<p>「参考例」と書いてある4つは、今の地球儀の機能に合わせて、あとから書き足した文です。この地球儀を作ったときに使った指示文ではなく、Claude Codeでの動作も試していません。思ったとおりにならないときは、見たままを伝えて直してもらってください。</p>
 <ol class="steps">
 <li><h3>直線距離とルート</h3><div class="p"><button class="copy">コピー</button><pre>入力欄に都市名を入れて「直線距離を表示」ボタンを押すと、東京からその都市までの地球上の最短ルートを黄色い線で描き、直線距離をkmで表示してください。パリ、ニューヨーク、シドニーなど、世界の主要都市を100ほど候補に入れ、日本語でも英語でも入力できるようにしてください。</pre></div></li>
 <li><h3>出発地を選べるようにする</h3><div class="p"><button class="copy">コピー</button><pre>出発地を東京だけでなく、プルダウンで選べるようにしてください。候補は到着地と同じ都市にしてください。</pre></div></li>
@@ -60,10 +62,11 @@ footer{margin-top:48px;color:var(--sub);font-size:.85rem}
 <li><h3>到着地に国名も使えるようにする</h3><div class="p"><button class="copy">コピー</button><pre>到着地に国名も入力できるようにしてください。国名のときは、その国のいちばん大きい陸地の中心に向かうようにしてください。</pre></div></li>
 <li><h3>首都・人口・面積を表示する</h3><div class="p"><button class="copy">コピー</button><pre>国にマウスを重ねると、その国の右下に「国名・首都・人口・面積」の小さな札を出し、首都の位置に黄色い星印を付けてください。動かしたピンクの国に重ねたときは、元の地図とピンクの国の両方に星印を付けてください。ピンクの国をドラッグしている間は、札を消してください。</pre></div></li>
 <li><h3>周りの海も含める</h3><div class="p"><button class="copy">コピー</button><pre>国をダブルクリックすると、ピンクの国を、島と周りの海（海岸から200海里、約370km以内）を含めた形にしてください。もう一度ダブルクリックすると、陸地だけに戻してください。海も含めた面積の目安も表示してください。</pre></div></li>
-<li><h3>人工衛星を飛ばす</h3><div class="p"><button class="copy">コピー</button><pre>ページを開いた直後だけ、人工衛星の絵が地球の周りを2周してから、地球の裏側に回って消えるようにしてください。地球の奥を通るときは、地球の後ろに隠れるようにしてください。画面の下に「人工衛星」ボタンを置いて、押すたびに飛ぶ・消えるが切り替わるようにしてください。飛ばす絵は、人工衛星のほかに門松・羊・犬・猫からも選べるようにしてください。</pre></div></li>
-<li><h3>まとめて消すボタン</h3><div class="p"><button class="copy">コピー</button><pre>「直線距離を表示」ボタンの隣に「消す」ボタンを置いて、押すと、直線距離の線と円、動かしたピンクの国をまとめて消してください。Escキーでも同じように消せるようにしてください。</pre></div></li>
-<li><h3>回転や大きさを変えるボタン</h3><div class="p"><button class="copy">コピー</button><pre>画面の下に、次のボタンを置いてください。「回転を止める」（止まっているときは「地球を回す」に変わる）、「出発地を見る」（出発地を正面にして大きく見せる）、「拡大」、「縮小」。</pre></div></li>
-<li><h3>スマホでも使えるようにする</h3><div class="p"><button class="copy">コピー</button><pre>スマホでも使いやすくしてください。画面の幅が狭いときは、地球儀を上に大きく出し、ボタンと説明はその下に並べてください。指でなぞると地球が回り、国をタップすると首都・人口・面積が出てピンクの国ができ、ダブルタップすると周りの海も含めた形になるようにしてください。ダブルタップは、2回目の指が少しずれても効くようにしてください。スマホでは、説明の文も「タップ」「指でなぞる」などの言葉に変えてください。</pre></div></li>
+<li><h3>人工衛星を飛ばす</h3><div class="p"><button class="copy">コピー</button><pre>ページを開いた直後だけ、人工衛星の絵が地球の周りを2周してから、地球の裏側に回って消えるようにしてください。地球の奥を通るときは、地球の後ろに隠れるようにしてください。画面の下に「人工衛星」ボタンを置いて、押すたびに飛ぶ・消えるが切り替わるようにしてください。</pre></div></li>
+<li><h3>飛ばす絵を増やす</h3><p class="example">参考例：実際に使った指示文ではありません。</p><div class="p"><button class="copy">コピー</button><pre>「人工衛星」ボタンの隣にプルダウンを置いて、飛ばす絵は、人工衛星のほかに門松・羊・犬・猫からも選べるようにしてください。</pre></div></li>
+<li><h3>まとめて消すボタン</h3><p class="example">参考例：実際に使った指示文ではありません。</p><div class="p"><button class="copy">コピー</button><pre>「直線距離を表示」ボタンの隣に「消す」ボタンを置いて、押すと、直線距離の線と円、動かしたピンクの国をまとめて消してください。Escキーでも同じように消せるようにしてください。</pre></div></li>
+<li><h3>回転や大きさを変えるボタン</h3><p class="example">参考例：実際に使った指示文ではありません。</p><div class="p"><button class="copy">コピー</button><pre>画面の下に、次のボタンを置いてください。「回転を止める」（止まっているときは「地球を回す」に変わる）、「出発地を見る」（出発地を正面にして大きく見せる）、「拡大」、「縮小」。</pre></div></li>
+<li><h3>スマホでも使えるようにする</h3><p class="example">参考例：実際に使った指示文ではありません。</p><div class="p"><button class="copy">コピー</button><pre>スマホでも使いやすくしてください。画面の幅が狭いときは、地球儀を上に大きく出し、ボタンと説明はその下に並べてください。指でなぞると地球が回り、国をタップすると首都・人口・面積が出てピンクの国ができ、ダブルタップすると周りの海も含めた形になるようにしてください。ダブルタップは、2回目の指が少しずれても効くようにしてください。スマホでは、説明の文も「タップ」「指でなぞる」などの言葉に変えてください。</pre></div></li>
 <li><h3>見た目の仕上げ</h3><div class="p"><button class="copy">コピー</button><pre>地球の外側の背景を落ち着いた灰色にして、ボタンや文字が読みやすいことを確かめてください。</pre></div></li>
 </ol>
 
