@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>地球儀の作り方：Claude Codeへの指示文</title>
+<style>
+:root{--bg:#f6f4ef;--ink:#22303c;--sub:#5b6873;--line:#d9d4c7;--accent:#1d5c8a}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.8}
+main{max-width:46rem;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.6rem;line-height:1.4;margin:0 0 8px}
+h2{font-size:1.2rem;margin:40px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+h3{font-size:1rem;margin:0 0 6px}
+a{color:var(--accent)}
+.lead{color:var(--sub);margin:0 0 20px}
+.try{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600}
+.try:hover,.try:focus-visible{background:#14476c}
+ol.steps{padding-left:1.4em} ol.steps li{margin:0 0 22px}
+.p{position:relative;background:#fff;border:1px solid var(--line);border-radius:8px}
+pre{margin:0;padding:14px 16px;padding-right:84px;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:.93rem}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:hover,.copy:focus-visible{border-color:var(--accent)}
+footer{margin-top:48px;color:var(--sub);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>地球儀の作り方<br>Claude Codeへの指示文</h1>
+<p class="lead">この地球儀は、プログラムを書かずに、日本語の指示文だけでClaude Codeに作ってもらったものです。下の指示文を貼り付ければ、同じような地球儀を作れます。</p>
+<p><a class="try" href="../g-q82bhvytbh/">地球儀を開いてみる</a></p>
+
+<h2>この指示文の使い方</h2>
+<ul>
+<li><strong>Claude Codeで作る場合</strong>：作業用のフォルダを開いてから指示文を貼ると、<code>globe.html</code> ができます。ダブルクリックするとブラウザで開きます。</li>
+<li><strong>無料で試したい場合</strong>：Claude Codeは有料プラン（Pro以上）の機能です。ただし同じ指示文をclaude.aiのふつうのチャットに貼れば、無料プランでもアーティファクトとして似たページが作れます。</li>
+<li><strong>進め方のコツ</strong>：最初の「一度に頼む指示文」でまず形にして、足りない部分は「段階的に頼む指示文」から1つずつ足すと失敗しにくくなります。思ったとおりに動かないときは、「国をクリックしても何も起きません」のように、見たままを伝えれば直してくれます。</li>
+</ul>
+
+<h2>一度に頼む指示文</h2>
+<p>これ1つで、地球儀の基本と「国を動かして大きさを比べる」機能まで作れます。授業ですぐ見せたいときはこれだけで足ります。</p>
+<div class="p"><button class="copy">コピー</button><pre>ブラウザで開ける1枚のHTMLファイル globe.html で、次のような地球儀を作ってください。
+
+・ドラッグで回せて、マウスのホイールで拡大・縮小できる、立体的に見える地球儀
+・海は青、陸はベージュで、国境と経緯線を描く
+・何も操作しないときは、ゆっくり自動で回る
+・国にマウスを重ねると、その国の名前を上に表示する
+・国をクリックすると、同じ形のピンクの国ができて、ドラッグで地球上の別の場所へ動かせる。地球は球なので、動かした先でも形と大きさが正しくなるようにする
+・Escキーで、動かした国をすべて消せる
+・画面の上に、使い方を3行ほどの箇条書きで出す
+
+世界地図のデータは、インターネットから読み込んでかまいません。小学生でも分かる、やさしい日本語の画面にしてください。</pre></div>
+
+<h2>段階的に頼む指示文</h2>
+<p>一度に頼む指示文で作った地球儀に、次の文を1つずつ送ると、紹介している地球儀と同じ機能がそろいます。1つ送るたびにブラウザで開き直して、動きを確かめてから次へ進みます。</p>
+<ol class="steps">
+<li><h3>直線距離とルート</h3><div class="p"><button class="copy">コピー</button><pre>入力欄に都市名を入れて「直線距離を表示」ボタンを押すと、東京からその都市までの地球上の最短ルートを黄色い線で描き、直線距離をkmで表示してください。パリ、ニューヨーク、シドニーなど、世界の主要都市を100ほど候補に入れ、日本語でも英語でも入力できるようにしてください。</pre></div></li>
+<li><h3>出発地を選べるようにする</h3><div class="p"><button class="copy">コピー</button><pre>出発地を東京だけでなく、プルダウンで選べるようにしてください。候補は到着地と同じ都市にしてください。</pre></div></li>
+<li><h3>距離の円</h3><div class="p"><button class="copy">コピー</button><pre>出発地から到着地までの距離を半径にした円を、点線で地球儀の上に描いてください。円の中心を「出発地」「到着地」「表示しない」から選べるようにしてください。</pre></div></li>
+<li><h3>到着地に国名も使えるようにする</h3><div class="p"><button class="copy">コピー</button><pre>到着地に国名も入力できるようにしてください。国名のときは、その国のいちばん大きい陸地の中心に向かうようにしてください。</pre></div></li>
+<li><h3>首都・人口・面積を表示する</h3><div class="p"><button class="copy">コピー</button><pre>国にマウスを重ねると、その国の右下に「国名・首都・人口・面積」の小さな札を出し、首都の位置に黄色い星印を付けてください。動かしたピンクの国に重ねたときは、元の地図とピンクの国の両方に星印を付けてください。ピンクの国をドラッグしている間は、札を消してください。</pre></div></li>
+<li><h3>周りの海も含める</h3><div class="p"><button class="copy">コピー</button><pre>国をダブルクリックすると、ピンクの国を、島と周りの海（海岸から200海里、約370km以内）を含めた形にしてください。もう一度ダブルクリックすると、陸地だけに戻してください。海も含めた面積の目安も表示してください。</pre></div></li>
+<li><h3>人工衛星を飛ばす</h3><div class="p"><button class="copy">コピー</button><pre>ページを開いた直後だけ、人工衛星の絵が地球の周りを2周してから、地球の裏側に回って消えるようにしてください。地球の奥を通るときは、地球の後ろに隠れるようにしてください。画面の下に「人工衛星」ボタンを置いて、押すたびに飛ぶ・消えるが切り替わるようにしてください。飛ばす絵は、人工衛星のほかに門松・羊・犬・猫からも選べるようにしてください。</pre></div></li>
+<li><h3>まとめて消すボタン</h3><div class="p"><button class="copy">コピー</button><pre>「直線距離を表示」ボタンの隣に「消す」ボタンを置いて、押すと、直線距離の線と円、動かしたピンクの国をまとめて消してください。Escキーでも同じように消せるようにしてください。</pre></div></li>
+<li><h3>回転や大きさを変えるボタン</h3><div class="p"><button class="copy">コピー</button><pre>画面の下に、次のボタンを置いてください。「回転を止める」（止まっているときは「地球を回す」に変わる）、「出発地を見る」（出発地を正面にして大きく見せる）、「拡大」、「縮小」。</pre></div></li>
+<li><h3>スマホでも使えるようにする</h3><div class="p"><button class="copy">コピー</button><pre>スマホでも使いやすくしてください。画面の幅が狭いときは、地球儀を上に大きく出し、ボタンと説明はその下に並べてください。指でなぞると地球が回り、国をタップすると首都・人口・面積が出てピンクの国ができ、ダブルタップすると周りの海も含めた形になるようにしてください。ダブルタップは、2回目の指が少しずれても効くようにしてください。スマホでは、説明の文も「タップ」「指でなぞる」などの言葉に変えてください。</pre></div></li>
+<li><h3>見た目の仕上げ</h3><div class="p"><button class="copy">コピー</button><pre>地球の外側の背景を落ち着いた灰色にして、ボタンや文字が読みやすいことを確かめてください。</pre></div></li>
+</ol>
+
+<h2>授業での使いどころと注意点</h2>
+<p>いちばんの見せどころは、国を動かして本当の大きさを比べる場面です。平面の地図（メルカトル図法）では大きく見えるグリーンランドを赤道まで動かすと、実際はアフリカよりずっと小さいことが一目で分かります。</p>
+<ul>
+<li><strong>社会・地理</strong>：日本を北海道の緯度のままヨーロッパへ動かして、どの国と同じくらいの大きさか比べる。日本の周りの海も含めると、面積がどれだけ広がるかを見る。</li>
+<li><strong>算数・数学</strong>：同じ「東京から1万km」の円が、地球上ではどんな形になるかを見る。最短ルートが、平面の地図では曲がって見える理由を考える。</li>
+<li><strong>情報</strong>：子どもたち自身が指示文を少しずつ変えて、何をどう伝えると思いどおりに動くかを試す。</li>
+</ul>
+<p>注意点は次の3つです。</p>
+<ul>
+<li><strong>数値は確かめる</strong>：首都・人口・面積はAIが入れた値なので、授業で使う前に教科書や統計で確認してください。</li>
+<li><strong>出来上がりは毎回少し違う</strong>：同じ指示文でも、見た目や細かい動きは作るたびに変わります。</li>
+<li><strong>無料プランの上限</strong>：無料プランは一定時間ごとに使える回数に上限があります。修正を重ねるときは、1回の依頼に直したい点をまとめると回数を節約できます。</li>
+</ul>
+<footer>地図データ：Natural Earth（world-atlas）。人口は2024年ごろの推計、面積はおおよその値です。</footer>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const t = b.nextElementSibling.textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'コピーしました'; }
+  catch { b.textContent = '選んでコピーしてください'; }
+  setTimeout(() => b.textContent = 'コピー', 1800);
+}));
+</script>
+</body>
+</html>
